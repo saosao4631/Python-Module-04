@@ -2,6 +2,13 @@ import sys
 import typing
 
 
+def read_file(filename: str) -> str:
+    file: typing.IO[str] = open(filename, "r")
+    content = file.read()
+    file.close()
+    return content
+
+
 def write_hash_end(content: str) -> str:
     new_content = ""
     for line in content.splitlines():
@@ -11,39 +18,37 @@ def write_hash_end(content: str) -> str:
 
 def main() -> None:
     if len(sys.argv) != 2:
-        print("Usage: ft_archive_creation.py <file>")
+        print("Usage: ft_stream_management.py <file>")
         return
 
     filename = sys.argv[1]
     print("=== Cyber Archives Recovery & Preservation ===")
     print(f"Accessing file '{filename}'")
     try:
-        file: typing.IO[str] = open(filename, "r")
+        content = read_file(filename)
     except OSError as e:
-        print(f"Error opening file '{filename}': {e}")
+        sys.stdout.flush()
+        print(
+            f"[STDERR] Error opening file '{filename}': {e}", file=sys.stderr
+        )
         return
     else:
-        content = file.read()
         print("---\n")
         print(content)
         print("---")
-        file.close()
         print(f"File '{filename}' closed.")
-
     print("\nTransform data:")
-
     new_content = write_hash_end(content)
-
     print("---\n")
     print(new_content)
     print("---")
 
-    new_filename = input("Enter new file name (or empty): ")
+    print("Enter new file name (or empty): ", end="", flush=True)
+    new_filename = sys.stdin.readline().rstrip("\n")
 
     if new_filename == "":
         print("Not saving data.")
         return
-
     print(f"Saving data to '{new_filename}'")
 
     try:
@@ -51,10 +56,13 @@ def main() -> None:
         new_file.write(new_content)
         new_file.close()
     except OSError as e:
-        print(f"Error opening file '{new_filename}': {e}")
+        sys.stdout.flush()
+        print(
+            f"[STDERR] Error opening file '{new_filename}': {e}",
+            file=sys.stderr,
+            )
         print("Data not saved.")
         return
-
     print(f"Data saved in file '{new_filename}'.")
 
 
